@@ -1,69 +1,239 @@
-import Image from "next/image";
+import AddToCartButton from '@/components/AddToCartButton'
+import Link from 'next/link'
+import { supabase } from '@/lib/supabase'
+import AuthStatus from '@/components/AuthStatus'
+import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase-server'
+import Image from 'next/image'
 
-export default function Home() {
+export const instant = false
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; search?: string; exclude?: string }>
+}) {
+  const authClient = await createClient()
+  const { data: { user } } = await authClient.auth.getUser()
+
+  if (!user) redirect('/login')
+
+  const { category, search, exclude } = await searchParams
+  const categoryId = Number(category)
+  const hasFilter = Number.isInteger(categoryId) && categoryId > 0
+  const excludingFruits = exclude === 'fruits'
+  const searchTerm = search?.trim() || ''
+
+  const { data: categories } = await supabase
+    .from('category')
+    .select('category_id, name')
+    .order('name')
+
+  const categoryNames: Record<number, string> = {}
+  categories?.forEach((c) => {
+    categoryNames[c.category_id] = c.name
+  })
+  const fruitCategory = categories?.find(
+    (category) => category.name.toLowerCase() === 'fruits'
+  )
+
+  let query = supabase
+    .from('product')
+    .select('product_id, name, unit, selling_price, stock_qty, category_id')
+    .order('name')
+
+  if (hasFilter) query = query.eq('category_id', categoryId)
+  else if (excludingFruits && fruitCategory) {
+    query = query.neq('category_id', fruitCategory.category_id)
+  }
+  if (searchTerm) query = query.ilike('name', `%${searchTerm}%`)
+
+  const { data: products, error } = await query
+
+  if (error) return <p>Error: {error.message}</p>
+
+  const categoryIcon = (name: string) => {
+    const value = name.toLowerCase()
+    if (value.includes('fruit')) return '🍎'
+    if (value.includes('vegetable')) return '🥬'
+    if (value.includes('egg')) return '🥚'
+    if (value.includes('dairy') || value.includes('milk')) return '🥛'
+    if (value.includes('meat')) return '🥩'
+    if (value.includes('bakery') || value.includes('bread')) return '🥐'
+    if (value.includes('snack')) return '🍪'
+    if (value.includes('drink') || value.includes('beverage')) return '🥤'
+    return '🛍️'
+  }
+
+  const displayUnit = (unit: string) =>
+    unit.toLowerCase() === 'kilo' ? 'KILO' : unit
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <div className="storefront">
+      <div className="utility-bar">
+        <span>📞 &nbsp;0917 654 3210</span>
+        <span className="utility-center">CLICK, COLLECT, CARRY</span>
+      </div>
+
+      <header className="store-header">
+        <div className="header-main">
+          <Link href="/" className="brand" aria-label="Gelai POS home">
+            <span className="brand-mark">G</span>
+            <span>Gelai POS</span>
+          </Link>
+
+          <form className="search-box" action="/">
+            {hasFilter && <input type="hidden" name="category" value={categoryId} />}
+            {excludingFruits && <input type="hidden" name="exclude" value="fruits" />}
+            <input
+              name="search"
+              type="search"
+              placeholder="Search products..."
+              defaultValue={searchTerm}
+              aria-label="Search products"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <button type="submit" aria-label="Search">⌕</button>
+          </form>
+
+          <AuthStatus />
         </div>
+
+        <nav className="main-nav" aria-label="Main navigation">
+          <Link className={!hasFilter && !searchTerm && !excludingFruits ? 'nav-link active' : 'nav-link'} href="/">Home</Link>
+          <Link className="nav-link" href="#categories">Categories <span>⌄</span></Link>
+          <Link className="nav-link" href="#products">Products <span>⌄</span></Link>
+          <span className="nav-spacer" />
+          <Link className="nav-link" href="#offers">Special Offers</Link>
+        </nav>
+      </header>
+
+      <main className="store-main">
+        <section className="hero-grid" id="offers">
+          <div className="hero-card">
+            <div className="hero-copy">
+              <p>Fresh &amp; Healthy</p>
+              <h1>Fruits &amp; Vegetables</h1>
+              <span>Starting at ₱29.99</span>
+              <Link href="/?exclude=fruits#products" className="dark-button">Shop Now <b>›</b></Link>
+            </div>
+            <div className="hero-art" aria-hidden="true">
+              <span className="basket">🧺</span>
+              <span className="produce produce-one">🥦</span>
+              <span className="produce produce-two">🌽</span>
+              <span className="produce produce-three">🍊</span>
+            </div>
+          </div>
+
+          <div className="promo-stack">
+            <Link href={categories?.[0] ? `/?category=${categories[0].category_id}` : '/'} className="promo-card promo-fresh">
+              <div>
+                <small>Fresh</small>
+                <h2>Fruits</h2>
+                <span>Shop Now ›</span>
+              </div>
+              <b aria-hidden="true">🍊</b>
+            </Link>
+            <Link href={categories?.[1] ? `/?category=${categories[1].category_id}` : '/'} className="promo-card promo-organic">
+              <div>
+                <small>Organic</small>
+                <h2>Vegetables</h2>
+                <span>Shop Now ›</span>
+              </div>
+              <b aria-hidden="true">🥗</b>
+            </Link>
+          </div>
+        </section>
+
+        <section className="category-strip" id="categories" aria-label="Product categories">
+          <Link className={!hasFilter ? 'category-card selected' : 'category-card'} href="/">
+            <span className="category-icon">
+              <Image
+                className="all-category-logo"
+                src="/cart-logo.png"
+                alt=""
+                width={72}
+                height={72}
+              />
+            </span>
+            <strong>All</strong>
+            <small>{products?.length ?? 0} items</small>
+          </Link>
+          {categories?.map((category) => (
+            <Link
+              key={category.category_id}
+              className={hasFilter && category.category_id === categoryId ? 'category-card selected' : 'category-card'}
+              href={`/?category=${category.category_id}`}
+            >
+              <span className="category-icon">
+                {category.name.toLowerCase() === 'chips' ? (
+                  <Image
+                    className="chips-category-logo"
+                    src="/chips-snack-icon.png"
+                    alt=""
+                    width={257}
+                    height={334}
+                  />
+                ) : (
+                  categoryIcon(category.name)
+                )}
+              </span>
+              <strong>{category.name}</strong>
+              <small>{categoryNames[category.category_id] ? 'Browse items' : ''}</small>
+            </Link>
+          ))}
+        </section>
+
+        <section className="products-section" id="products">
+          <div className="section-heading">
+            <div>
+              <p>Shop our selection</p>
+              <h2>{searchTerm ? `Results for "${searchTerm}"` : hasFilter ? categoryNames[categoryId] : excludingFruits ? 'All Products (Except Fruits)' : 'Popular Products'}</h2>
+            </div>
+            {(hasFilter || searchTerm || excludingFruits) && <Link href="/">Clear filters</Link>}
+          </div>
+
+          {products?.length === 0 && <p className="empty-state">No products found.</p>}
+
+          <div className="product-grid">
+            {products?.map((product) => (
+              <article className="product-card" key={product.product_id}>
+                <div className="product-image" aria-hidden="true">
+                  {categoryNames[product.category_id]?.toLowerCase() === 'chips' ? (
+                    <Image
+                      className="chips-product-logo"
+                      src="/chips-snack.png"
+                      alt=""
+                      width={500}
+                      height={500}
+                    />
+                  ) : (
+                    <span>{categoryIcon(categoryNames[product.category_id])}</span>
+                  )}
+                </div>
+                <div className="product-content">
+                  <small>{categoryNames[product.category_id]}</small>
+                  <h3>{product.name}</h3>
+                  <div className="product-bottom">
+                    <p>
+                      ₱{Number(product.selling_price).toFixed(2)}
+                      <span> / {displayUnit(product.unit)}</span>
+                    </p>
+                    <AddToCartButton
+                      product={{
+                        product_id: product.product_id,
+                        name: product.name,
+                        unit: product.unit,
+                        price: Number(product.selling_price),
+                        stock: Number(product.stock_qty),
+                      }}
+                    />
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
       </main>
     </div>
-  );
+  )
 }
