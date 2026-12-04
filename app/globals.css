@@ -873,6 +873,233 @@ a {
   font-size: 13px;
 }
 
+.credit-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  border: 1px solid #dfe9e4;
+  border-radius: 8px;
+  background: #f7faf8;
+  padding: 12px;
+}
+
+.credit-summary div {
+  display: grid;
+  gap: 4px;
+  color: #777b78;
+  font-size: 11px;
+}
+
+.credit-summary strong {
+  color: #1f5a4c;
+  font-size: 13px;
+}
+
+.payment-note {
+  border-radius: 6px;
+  background: #eff7f4;
+  color: #1f5a4c;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.low-stock-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  border: 1px solid #efc7bc;
+  border-radius: 6px;
+  background: #fff7f3;
+  padding: 11px 14px;
+  color: #8c4738;
+  font-size: 12px;
+}
+
+.low-stock-alert div {
+  display: grid;
+  gap: 2px;
+}
+
+.low-stock-alert a {
+  color: #8c4738;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.reports-page {
+  min-height: 100vh;
+  background: #f7f4ec;
+  padding: 28px 20px 60px;
+}
+
+.reports-shell {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+}
+
+.reports-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.reports-header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.reports-header a {
+  color: #777b78;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.report-card {
+  border: 1px solid #e7e7e2;
+  border-radius: 10px;
+  background: #fff;
+  padding: 18px;
+  box-shadow: 0 12px 35px rgba(31, 90, 76, 0.06);
+}
+
+.report-card h2,
+.report-card h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.metric {
+  border-radius: 7px;
+  background: #f7faf8;
+  padding: 11px;
+}
+
+.metric span,
+.table-card td small {
+  display: block;
+  color: #777b78;
+  font-size: 11px;
+}
+
+.metric strong {
+  display: block;
+  margin-top: 4px;
+  color: #1f5a4c;
+  font-size: 18px;
+}
+
+.report-columns {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.table-card {
+  overflow-x: auto;
+}
+
+.table-card table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.table-card th,
+.table-card td {
+  border-bottom: 1px solid #eee;
+  padding: 9px 8px;
+  text-align: left;
+}
+
+.table-card th {
+  color: #777b78;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.table-card td:last-child,
+.table-card th:last-child {
+  text-align: right;
+}
+
+.payment-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.payment-form input {
+  min-width: 0;
+  height: 40px;
+  border: 1px solid #deded9;
+  border-radius: 6px;
+  padding: 0 10px;
+}
+
+.payment-form button {
+  border: 0;
+  border-radius: 6px;
+  background: #2d7b67;
+  color: #fff;
+  padding: 0 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.payment-message {
+  margin: 10px 0 0;
+  color: #777b78;
+  font-size: 12px;
+}
+
+.reports-error {
+  margin: 0 0 14px;
+  border: 1px solid #efc7bc;
+  border-radius: 6px;
+  background: #fff7f3;
+  color: #8c4738;
+  padding: 11px 14px;
+  font-size: 13px;
+}
+
+.credit-payment-row {
+  border-bottom: 1px solid #eee;
+  padding: 8px 0 10px;
+}
+
+.credit-payment-row strong,
+.credit-payment-row small {
+  display: block;
+}
+
+.credit-payment-row small {
+  margin-top: 3px;
+  color: #777b78;
+  font-size: 11px;
+}
+
+.payment-form {
+  margin-top: 12px;
+}
+
 .checkout-success {
   min-height: 100vh;
   display: grid;
@@ -1078,6 +1305,10 @@ a {
     grid-template-columns: 1fr;
   }
 
+  .credit-summary {
+    grid-template-columns: 1fr;
+  }
+
   .cart-layout {
     grid-template-columns: 1fr;
   }
@@ -1093,6 +1324,15 @@ a {
 
   .cart-summary {
     position: static;
+  }
+
+  .reports-grid,
+  .report-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .reports-header {
+    align-items: flex-start;
   }
 }
 

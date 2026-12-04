@@ -49,6 +49,10 @@ export default async function Home({
   if (searchTerm) query = query.ilike('name', `%${searchTerm}%`)
 
   const { data: products, error } = await query
+  const { data: lowStock } = await supabase
+    .from('v_low_stock')
+    .select('product_id, name, stock_qty, reorder_level')
+    .limit(5)
 
   if (error) return <p>Error: {error.message}</p>
 
@@ -64,9 +68,6 @@ export default async function Home({
     if (value.includes('drink') || value.includes('beverage')) return '🥤'
     return '🛍️'
   }
-
-  const displayUnit = (unit: string) =>
-    unit.toLowerCase() === 'kilo' ? 'KILO' : unit
 
   return (
     <div className="storefront">
@@ -104,10 +105,23 @@ export default async function Home({
           <Link className="nav-link" href="#products">Products <span>⌄</span></Link>
           <span className="nav-spacer" />
           <Link className="nav-link" href="#offers">Special Offers</Link>
+          <Link className="nav-link" href="/reports">Reports</Link>
         </nav>
       </header>
 
       <main className="store-main">
+        {(lowStock?.length ?? 0) > 0 && (
+          <section className="low-stock-alert" aria-label="Low stock alerts">
+            <div>
+              <strong>Low-stock alert</strong>
+              <span>
+                {lowStock?.slice(0, 3).map((item) => item.name).join(', ')}
+                {(lowStock?.length ?? 0) > 3 ? ' and more' : ''}
+              </span>
+            </div>
+            <Link href="/reports#stock">View stock</Link>
+          </section>
+        )}
         <section className="hero-grid" id="offers">
           <div className="hero-card">
             <div className="hero-copy">
@@ -216,7 +230,7 @@ export default async function Home({
                   <div className="product-bottom">
                     <p>
                       ₱{Number(product.selling_price).toFixed(2)}
-                      <span> / {displayUnit(product.unit)}</span>
+                      <span> / {product.unit}</span>
                     </p>
                     <AddToCartButton
                       product={{
